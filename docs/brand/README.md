@@ -19,4 +19,12 @@ The site draws the same shapes itself, in its header (`apps/demo/index.html`) an
 | Green | `#0B5D4B`; `#4BC79C` on dark |
 | Ink | `#17181A`; `#ECEDE9` on dark |
 
-The emblem and the letters S, U, A and C are the designer's shapes, from a logo first made for another name. M, B and K were not in that file and were drawn to the same height and stroke; a designer may want to redraw them.
+| Typeface | Used for |
+| --- | --- |
+| Space Grotesk | The name in the logo, headings, the balance |
+| Inter | Everything that is read |
+| JetBrains Mono | What is copied: addresses, hashes, commands |
+
+All three are under the SIL Open Font License. The site ships them itself, from the `@fontsource-variable` packages, because its content policy allows fonts from its own origin only.
+
+The emblem is the designer's shape, from a logo first made for another name. The name is set in Space Grotesk Bold capitals and converted to outlines, so the files need no font installed.
