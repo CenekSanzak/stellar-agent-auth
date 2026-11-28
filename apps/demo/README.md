@@ -1,4 +1,4 @@
-# Agent Wallet, the demo
+# Sumback, the demo app
 
 A smart wallet that AI agents can pay from, inside allowances its owner sets: how much per purchase, per day and in total, which sellers, and until when. The owner can freeze the wallet or end an allowance at any time. Two kinds of agent use it. The owner's own, in Claude Code, Codex or any MCP host; and Scout, a sample agent that runs on the site, for seeing an allowance at work without setting anything up. Agents buy from sample sellers over x402.
 

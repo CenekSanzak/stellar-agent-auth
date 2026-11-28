@@ -4,7 +4,7 @@ Lets your own AI agent, in Claude Code, Codex or any MCP host, pay for things fr
 
 Your agent gets a key of its own, on the machine it runs on. It never sees your wallet's key. You approve an allowance for it in your wallet: how much per purchase, per day and in total, which sellers, until when. The wallet contract enforces it, and you can freeze the wallet or end the allowance at any time. A model that is talked into overspending is refused by the wallet, exactly as fixed code would be.
 
-It works on Stellar Testnet with the hosted wallet at <https://stellar-agent-wallet.fly.dev/>. All money there is test money.
+It works on Stellar Testnet with Sumback, the hosted wallet at <https://stellar-agent-wallet.fly.dev/>. All money there is test money.
 
 ## The quick way: one sentence
 

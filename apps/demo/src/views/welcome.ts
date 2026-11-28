@@ -32,6 +32,7 @@ export function renderNotice(state: State): string {
 export function renderWelcome(state: State): string {
   if (phaseOf(state) !== 'welcome') return '';
   return `<div class="hero">
+    <p class="hero-name">Sumback, a wallet for your AI agent</p>
     <h1>Give your AI agent an allowance, not your keys.</h1>
     <p class="lede">A smart wallet your AI agents can pay from. You set how much, where and until when; the wallet enforces it,
       and you can stop it at any time.</p>
@@ -109,7 +110,7 @@ export function renderToast(state: State): string {
 export function renderFooter(state: State): string {
   const { config } = state;
   if (!config) return '';
-  return `<p>A working example of <a href="https://github.com/CenekSanzak/stellar-agent-auth" target="_blank" rel="noreferrer">stellar-agent-auth</a>:
+  return `<p>Sumback is a working example of <a href="https://github.com/CenekSanzak/stellar-agent-auth" target="_blank" rel="noreferrer">stellar-agent-auth</a>:
     agent identity, time-limited verification and policy-limited wallets as Soroban contracts, with payments over x402.
     Everything here runs on ${config.network === 'testnet' ? 'Stellar Testnet' : 'a local network'}; the assets have no value.</p>`;
 }
