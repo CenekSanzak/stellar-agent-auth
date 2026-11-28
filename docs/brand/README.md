@@ -2,7 +2,7 @@
 
 Sumback is the name of the app: the wallet a person opens, at <https://stellar-agent-wallet.fly.dev/>. The project under it is still stellar-agent-auth: the contracts, the SDK and the services. The repository, the packages, the npm tool `stellar-agent-wallet` and the site's address keep their names.
 
-Written out, the name is "Sumback". In the logo it is set in capitals.
+Written out, the name is "Sumback". In the logo it is set in capitals, in two colours: SUM in ink and BACK in the emblem's green.
 
 | File | Use |
 | --- | --- |
@@ -21,10 +21,11 @@ The site draws the same shapes itself, in its header (`apps/demo/index.html`) an
 
 | Typeface | Used for |
 | --- | --- |
-| Space Grotesk | The name in the logo, headings, the balance |
+| Unbounded | The name in the logo, and nowhere else |
+| Space Grotesk | Headings, the balance |
 | Inter | Everything that is read |
 | JetBrains Mono | What is copied: addresses, hashes, commands |
 
-All three are under the SIL Open Font License. The site ships them itself, from the `@fontsource-variable` packages, because its content policy allows fonts from its own origin only.
+All four are under the SIL Open Font License. The site ships the last three itself, from the `@fontsource-variable` packages, because its content policy allows fonts from its own origin only.
 
-The emblem is the designer's shape, from a logo first made for another name. The name is set in Space Grotesk Bold capitals and converted to outlines, so the files need no font installed.
+The emblem is the designer's shape, from a logo first made for another name. The name is set in Unbounded Bold capitals and converted to outlines, so the files need no font installed.

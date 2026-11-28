@@ -94,8 +94,8 @@ section:empty, nav:empty, #notice:empty, #toast:empty, footer:empty { display: n
 main { padding-bottom: 48px; }
 footer { padding-top: 8px; padding-bottom: 48px; color: var(--muted); font-size: 13px; }
 .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-.logo { height: 26px; width: auto; flex: none; display: block; }
-.logo-mark { fill: var(--accent); }
+.logo { height: 28px; width: auto; flex: none; display: block; }
+.logo-mark, .logo-accent { fill: var(--accent); }
 .logo-word { fill: var(--text); }
 .pill { font-size: 12px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .account-bar { display: flex; align-items: center; gap: 4px; }
