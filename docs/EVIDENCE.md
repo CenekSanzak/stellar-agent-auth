@@ -6,7 +6,7 @@ Everything runs on Stellar Testnet. The money is a test asset, tUSD, issued for 
 
 | | |
 | --- | --- |
-| The demo | <https://stellar-agent-wallet.fly.dev/> ("Try as a guest" needs no wallet) |
+| The demo, an app called Sumback | <https://stellar-agent-wallet.fly.dev/> ("Try as a guest" needs no wallet) |
 | The code | <https://github.com/CenekSanzak/stellar-agent-auth> |
 | Test results | [CI runs](https://github.com/CenekSanzak/stellar-agent-auth/actions/workflows/ci.yml); every change is tested before it is merged |
 | Setup guide | [SETUP.md](SETUP.md) |

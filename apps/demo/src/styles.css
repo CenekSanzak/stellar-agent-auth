@@ -87,10 +87,9 @@ section:empty, nav:empty, #notice:empty, #toast:empty, footer:empty { display: n
 main { padding-bottom: 48px; }
 footer { padding-top: 8px; padding-bottom: 48px; color: var(--muted); font-size: 13px; }
 .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-.mark { width: 26px; height: 26px; flex: none; }
-.mark rect { fill: var(--accent); }
-.mark path { fill: var(--bg); }
-.brand-name { font: 600 19px/1 var(--serif); letter-spacing: -0.01em; }
+.logo { height: 26px; width: auto; flex: none; display: block; }
+.logo-mark { fill: var(--accent); }
+.logo-word { fill: var(--text); }
 .pill { font-size: 12px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .account-bar { display: flex; align-items: center; gap: 4px; }
 .account { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 4px 5px 12px; }
@@ -155,6 +154,7 @@ body[data-busy="true"] button[data-action="task"], body[data-busy="true"] button
 
 .hero { max-width: 640px; margin: 0 auto; padding: 64px 0 40px; text-align: center; }
 .hero > * + * { margin-top: 16px; }
+.hero-name { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); }
 .hero h1 { font: 600 clamp(32px, 5vw, 46px)/1.1 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
 .lede { font-size: 17px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
 .hero .actions { justify-content: center; margin-top: 28px; }

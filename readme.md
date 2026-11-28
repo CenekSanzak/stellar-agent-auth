@@ -1,4 +1,13 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/sumback-logo-dark.svg">
+    <img src="docs/brand/sumback-logo.svg" alt="Sumback" width="340">
+  </picture>
+</p>
+
 # Stellar AI Agent Verification & Authenticated Wallet
+
+**Sumback** is the app: a wallet for your AI agent. **stellar-agent-auth**, this repository, is what it is built on: the contracts, the SDK and the services.
 
 An AI agent needs to pay for data or API services without asking its owner to sign every payment. The owner funds a Stellar smart wallet and approves a policy: **up to 5 USDC per payment, 20 USDC per day, only to approved providers, for seven days**. The agent can make payments within those limits, and the owner can revoke access at any time.
 
@@ -6,7 +15,7 @@ The demo reproduces this scenario on Stellar Testnet using a clearly identified 
 
 | | |
 | --- | --- |
-| Try it | **<https://stellar-agent-wallet.fly.dev/>**, as a guest, with nothing installed |
+| Try Sumback | **<https://stellar-agent-wallet.fly.dev/>**, as a guest, with nothing installed |
 | What was delivered, with Testnet links | [Evidence of completion](docs/EVIDENCE.md) |
 | Get started | [Setup guide](docs/SETUP.md) |
 | Keys, upkeep and limits | [Operations](docs/OPERATIONS.md) |
