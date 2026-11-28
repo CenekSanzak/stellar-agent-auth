@@ -106,7 +106,7 @@ The hosted demo's validation ended with no model having completed the set-up. On
 
 ## Screenshots
 
-Taken on 2026-11-28 by a script driving headless Chrome through the hosted page as a guest: set up the wallet, approve the suggested allowance for the sample agent, give it the brief, the dataset and the cheapest headlines, end the allowance, and ask for the brief again. They are in `docs/evidence/`. The script is not in the repository; the browser test does the same on a local network.
+Taken on 2026-11-28 by a script driving headless Chrome through the hosted page as a guest: set up the wallet, approve the suggested allowance for the sample agent, give it the brief, the dataset and the cheapest headlines, end the allowance, and ask for the brief again. They are in `docs/evidence/`. The script is not in the repository; the browser test does the same on a local network. They were retaken the same day, the same way, after the app was named Sumback and given its logo and typefaces, so that they show the site as it is.
 
 ## Found and fixed on the way
 
