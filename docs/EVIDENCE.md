@@ -10,7 +10,7 @@ Everything runs on Stellar Testnet. The money is a test asset, tUSD, issued for 
 | The code | <https://github.com/CenekSanzak/stellar-agent-auth> |
 | Test results | [CI runs](https://github.com/CenekSanzak/stellar-agent-auth/actions/workflows/ci.yml); every change is tested before it is merged |
 | Setup guide | [SETUP.md](SETUP.md) |
-| A short video | To be added by the builder |
+| A short video | [Two minutes, no sound](evidence/sumback-demo.mp4): one purchase allowed and three blocked, with the transactions listed [below](#the-video-and-the-run-it-shows) |
 
 ## Deliverable 1: a registry of agents and their checks
 
@@ -48,7 +48,32 @@ Two contracts do this. The agent registry records each agent's signing account a
 
 Each owner has a wallet contract of their own. The owner puts money in and approves an allowance for one agent: how much per payment and per day, in which asset, to whom, and until when. The agent signs its payments with its own key. The wallet checks every payment against the allowance and against the agent's current check result, and refuses anything outside them.
 
-On 28 November 2026 the scenario below was run on Testnet. The owner approved an allowance of **5 tUSD per payment and 20 per day, to one recipient, for seven days**. The wallet started with 100 tUSD.
+### The video, and the run it shows
+
+**[Watch the video](evidence/sumback-demo.mp4)** (two minutes, no sound; captions say what is happening).
+
+It was recorded on 1 December 2026 on the hosted demo, as a guest. The owner gives the sample agent an allowance of **5 tUSD per purchase and 6 per day, at three approved sellers, for seven days**, and the wallet starts with 100 tUSD. Everything below is that one wallet, [`CBDAURDO…QGZESR7C`](https://stellar.expert/explorer/testnet/contract/CBDAURDOSXBG5ICI2GQSV5JUY25DFTGYKPQ2UGUYYEPDPA27QGZESR7C), and each transaction is the one the video shows.
+
+| | What happened | On the ledger | Wallet balance |
+| --- | --- | --- | --- |
+| Allowance | The owner approved the allowance | Applied: [`25310c09…749075`](https://stellar.expert/explorer/testnet/tx/25310c09459d083004cf5a8e7182369890a3fc6035a0f64410cd2983af749075) | 100 |
+| **Allowed** | The agent bought a brief for 1 tUSD from an approved seller | Applied: [`429ba960…c53b60`](https://stellar.expert/explorer/testnet/tx/429ba960e01d22a95e3b78d648d1a15bf53119909dcd1c6a8c26793744c53b60) | 100 → 99 |
+| **Blocked: over the limit** | The agent tried to buy a dataset for 8 tUSD | Failed, `PaymentLimitExceeded`: [`6f59c8da…87960a`](https://stellar.expert/explorer/testnet/tx/6f59c8da1969c450373c501cea8626cf045ddd367a93a24292e9563f2f87960a) | 99, unchanged |
+| **Blocked: unknown recipient** | The agent tried to pay 0.5 tUSD to a seller the owner had not approved, then bought from an approved one | Failed, `RecipientNotAllowed`: [`84b31fbc…b982af`](https://stellar.expert/explorer/testnet/tx/84b31fbcff9ee19b6e6f19aca51cbcfe19eb6c67a55f2008fb87864420b982af). The purchase that followed: [`011312bc…9e9fba`](https://stellar.expert/explorer/testnet/tx/011312bc3b6ab9edb6a2f4c46d8234dfbe46ef426d6bcc1e74e5defebf9e9fba) | 99 → 98 |
+| Revocation | The owner ended the allowance | Applied: [`a33af89b…67bc7f`](https://stellar.expert/explorer/testnet/tx/a33af89bc099176a2469f9180c95cef3b13f296ac49dbc495225837c5b67bc7f) | |
+| **Blocked: after revocation** | A payment the agent had signed before the allowance ended was submitted | Failed, `Revoked`: [`20d06bd6…b5e5d0`](https://stellar.expert/explorer/testnet/tx/20d06bd60e061ca7516923e4d984e36b0c28b3a5923c7ad48852ed4279b5e5d0) | 98, unchanged |
+
+The wallet was created in [`a36e7194…f89bdf`](https://stellar.expert/explorer/testnet/tx/a36e7194f442bc043114a6781d9e5f60111605847d036ed4e066695e0bf89bdf) and funded by the demo's faucet in [`ac883f76…188c2e`](https://stellar.expert/explorer/testnet/tx/ac883f76bef9b17727be3c2c80879db0f2d988f05d9ae177cd169f7755188c2e). At the end it held 98 tUSD, and its own record of what happened was rebuilt from the ledger and matched what the wallet stores. The run's addresses and transactions are in [`evidence/demo-run.json`](evidence/demo-run.json).
+
+**How to read a blocked payment.** In the app a blocked purchase is never sent: the agent asks the wallet first, is told no, and nothing reaches the ledger. That is what the video shows first, each time. So that there is also something on the ledger to look at, the same payment was then signed with the agent's key and submitted anyway. It shows in the explorer as a failed transaction: it was sent, the wallet contract refused it, and nothing moved. The reason is the wallet's own, read from the failed transaction, and the video's caption shows it as it happens.
+
+The same wallet in the app, after the run:
+
+![Activity in the demo: purchases paid and blocked](evidence/activity-paid-and-refused.png)
+
+### The same cases, in a run anyone can repeat
+
+The video's run needs the sample agent's key, which only the deployment's operator holds. A second run needs nothing but what is public, so anyone can repeat it; see [the setup guide](SETUP.md#repeat-the-acceptance-run). It makes its own owner, agent and wallet, and adds a fourth case, a payment while the wallet is paused. On 28 November 2026, with an allowance of 5 tUSD per payment and 20 per day to one recipient, and a wallet that started with 100 tUSD:
 
 | | What happened | On the ledger | Wallet balance |
 | --- | --- | --- | --- |
@@ -63,15 +88,7 @@ On 28 November 2026 the scenario below was run on Testnet. The owner approved an
 
 The wallet is [`CDA6MY2C…3GXOENDV`](https://stellar.expert/explorer/testnet/contract/CDA6MY2C6LUDOEDURJ5TTRW4ERTMDT5ORGGHFGQIQSUOYYMZ3GXOENDV). It was created in [`6cf52834…38eb84`](https://stellar.expert/explorer/testnet/tx/6cf52834dfaeedde66617036c6670e82bfdbf1174a285e72070d9f017138eb84), funded in [`458fab8a…b26d83`](https://stellar.expert/explorer/testnet/tx/458fab8ab95196346fbebae5fa0970424e15e9e443accda80e874c4591b26d83), and the allowance was approved in [`bd0300c7…f61040`](https://stellar.expert/explorer/testnet/tx/bd0300c7b9f99338041be4a53cd0709256c6dfa321a14fd091375e9716f61040). At the end it held 97 tUSD, the allowance was revoked, and the wallet's own record of what happened was rebuilt and matched what the wallet stores.
 
-**How to read a blocked payment.** A blocked payment shows in the explorer as a failed transaction: it was sent, the wallet contract refused it, and nothing moved. The reason is the wallet's own, read from the failed transaction. In normal use a blocked payment is never sent at all: the agent asks the wallet first and is told no. They were sent here so that there is something on the ledger to look at.
-
-The whole run, with every address and transaction, is in [`deployments/testnet/evidence.json`](../deployments/testnet/evidence.json). Anyone can repeat it; see [the setup guide](SETUP.md#repeat-the-acceptance-run).
-
-**The same cases in the demo.** A guest's wallet on the hosted demo, after the sample agent was given four errands: one purchase paid, one blocked for being over the limit, one blocked for an unapproved seller, and one blocked after the allowance was ended.
-
-![Activity in the demo: purchases paid and blocked](evidence/activity-paid-and-refused.png)
-
-**A short video** of this in the demo is to be added by the builder.
+That wallet is [`CDA6MY2C…3GXOENDV`](https://stellar.expert/explorer/testnet/contract/CDA6MY2C6LUDOEDURJ5TTRW4ERTMDT5ORGGHFGQIQSUOYYMZ3GXOENDV). Every address and transaction of that run is in [`deployments/testnet/evidence.json`](../deployments/testnet/evidence.json).
 
 ## Deliverable 3: developer kit, demo, tests, deployment and guide
 
