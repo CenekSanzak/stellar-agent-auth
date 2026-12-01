@@ -10,7 +10,7 @@ Everything runs on Stellar Testnet. The money is a test asset, tUSD, issued for 
 | The code | <https://github.com/CenekSanzak/stellar-agent-auth> |
 | Test results | [CI runs](https://github.com/CenekSanzak/stellar-agent-auth/actions/workflows/ci.yml); every change is tested before it is merged |
 | Setup guide | [SETUP.md](SETUP.md) |
-| A short video | [Two minutes, no sound](evidence/sumback-demo.mp4): one purchase allowed and three blocked, with the transactions listed [below](#the-video-and-the-run-it-shows) |
+| A short video | [Two minutes, no sound](https://cdn.jsdelivr.net/gh/CenekSanzak/stellar-agent-auth@4ef3e563c9767166432a8bfdbacf7cc35cc5c0c4/docs/evidence/sumback-demo.mp4): one purchase allowed and three blocked, with the transactions listed [below](#the-video-and-the-run-it-shows) |
 
 ## Deliverable 1: a registry of agents and their checks
 
@@ -50,7 +50,7 @@ Each owner has a wallet contract of their own. The owner puts money in and appro
 
 ### The video, and the run it shows
 
-**[Watch the video](evidence/sumback-demo.mp4)** (two minutes, no sound; captions say what is happening).
+**[Watch the video](https://cdn.jsdelivr.net/gh/CenekSanzak/stellar-agent-auth@4ef3e563c9767166432a8bfdbacf7cc35cc5c0c4/docs/evidence/sumback-demo.mp4)** (two minutes, no sound; captions say what is happening). The file is [`docs/evidence/sumback-demo.mp4`](evidence/sumback-demo.mp4) in this repository. GitHub offers a file of that size for download only, so the link opens the same file, at the commit that added it, from a public mirror of GitHub that plays it in the browser.
 
 It was recorded on 1 December 2026 on the hosted demo, as a guest. The owner gives the sample agent an allowance of **5 tUSD per purchase and 6 per day, at three approved sellers, for seven days**, and the wallet starts with 100 tUSD. Everything below is that one wallet, [`CBDAURDO…QGZESR7C`](https://stellar.expert/explorer/testnet/contract/CBDAURDOSXBG5ICI2GQSV5JUY25DFTGYKPQ2UGUYYEPDPA27QGZESR7C), and each transaction is the one the video shows.
 
