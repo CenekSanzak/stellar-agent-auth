@@ -1,6 +1,6 @@
 # Requirements and evidence ledger
 
-Every phase, P0 to P9, is implemented and has a validation record. The Testnet release (P8) is recorded in [P8 validation](P8_VALIDATION.md) and summarised for a reviewer in [evidence of completion](EVIDENCE.md). One piece of evidence is still to be added: the demo video, which the builder records. P9 was redefined on 2026-11-25 as the wallet's account payment path and moved ahead of P6; see [ADR 0006](decisions/0006-custom-account-spike.md) and the revised [plan](IMPLEMENTATION_PLAN.md).
+Every phase, P0 to P9, is implemented and has a validation record. The Testnet release (P8) is recorded in [P8 validation](P8_VALIDATION.md) and summarised for a reviewer in [evidence of completion](EVIDENCE.md). The demo video is `docs/evidence/sumback-demo.mp4`. P9 was redefined on 2026-11-25 as the wallet's account payment path and moved ahead of P6; see [ADR 0006](decisions/0006-custom-account-spike.md) and the revised [plan](IMPLEMENTATION_PLAN.md).
 
 | Source requirement | Acceptance IDs | Evidence required | Implementation phase |
 | --- | --- | --- | --- |

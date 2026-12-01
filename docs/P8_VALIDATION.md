@@ -50,7 +50,7 @@ Each suite passed in its final run. One CI run failed on the way, in the browser
 | The test asset and the absence of an audit are stated | On the evidence page, in both guides, on the demo page itself and in the readme | Met |
 | Public Testnet is not a required check | The CI job for it runs only on a manual start | Met |
 | Screenshots | Three, of the hosted demo, taken by a script as a guest | Met |
-| A recording | Not made. The builder records it | Open |
+| A recording | A two-minute silent video of the hosted demo, with its screenshots and transactions from the same run | Met |
 
 ## The deployment check
 
@@ -106,7 +106,19 @@ The hosted demo's validation ended with no model having completed the set-up. On
 
 ## Screenshots
 
-Taken on 2026-11-28 by a script driving headless Chrome through the hosted page as a guest: set up the wallet, approve the suggested allowance for the sample agent, give it the brief, the dataset and the cheapest headlines, end the allowance, and ask for the brief again. They are in `docs/evidence/`. The script is not in the repository; the browser test does the same on a local network. They were retaken the same day, the same way, after the app was named Sumback and given its logo and typefaces, so that they show the site as it is.
+Taken on 2026-11-28 by a script driving headless Chrome through the hosted page as a guest: set up the wallet, approve the suggested allowance for the sample agent, give it the brief, the dataset and the cheapest headlines, end the allowance, and ask for the brief again. They are in `docs/evidence/`. The script is not in the repository; the browser test does the same on a local network. They were retaken the same day, the same way, after the app was named Sumback and given its logo and typefaces, so that they show the site as it is. They were replaced once more on 2026-12-01 by ones from the video's run, described below.
+
+## The video
+
+Recorded on 2026-12-01 by `scripts/record-demo.mjs`, which drives headless Chrome through the hosted page as a guest and keeps what was on screen: set up a wallet, give the sample agent an allowance, the brief (paid), the dataset (blocked, over the limit), the cheapest headlines (blocked at an unapproved seller, then bought from an approved one), end the allowance, the brief again (blocked). It is 1 minute 56 seconds, 1920 by 1080, without sound. A pointer and a caption are drawn over the page for the recording; where the page only waits for the network, the video plays four times faster. The opening and closing cards are not the site.
+
+In the app a blocked purchase has no transaction. So after each one, the script signed the same payment with the sample agent's key and submitted it through a relayer made for the run, the way the acceptance scenario does. Each failed on the ledger with the reason the app had given: `PaymentLimitExceeded`, `RecipientNotAllowed`, and `Revoked` for a payment signed before the allowance was ended. The caption shows each transaction as it is made.
+
+The three screenshots on the evidence page were taken in the same run, with the pointer and caption hidden, and replace the earlier ones. The video, the screenshots and the transaction list (`docs/evidence/demo-run.json`) are therefore one wallet, `CBDAURDOSXBG5ICI2GQSV5JUY25DFTGYKPQ2UGUYYEPDPA27QGZESR7C`. Its history verified with 4 entries, and it ended with 98 tUSD.
+
+Two takes were made. The first had the page's own notice hidden under the caption and a closing card in a fallback typeface; its wallet and transactions are not used anywhere.
+
+The run uses the sample agent's key, which is on the operator's machine, so it cannot be repeated by someone else. The acceptance scenario can.
 
 ## Found and fixed on the way
 
@@ -126,7 +138,6 @@ Taken on 2026-11-28 by a script driving headless Chrome through the hosted page 
 
 ## Limits and open points
 
-- **The demo video is not made.** The statement of work lists it as evidence for deliverable 2.
 - **No outside review.** The operations notes say what the design is meant to withstand and where that is tested. That is the author's reasoning.
 - **The acceptance scenario depends on the hosted service** for the agent's set-up, its verification and the faucet. With the service down it can be pointed at any server started from this repository, on a deployment of its own.
 - **The refusals were sent on the wallet's `execute` path.** The account path, which x402 purchases use, refuses for the same reasons in the contract tests and in the local and Testnet suites; no failed account-path transaction was put on the kept deployment.

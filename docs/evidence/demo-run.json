@@ -1,0 +1,141 @@
+{
+  "recorded_at": "2026-12-01T16:57:54.128Z",
+  "service": "https://stellar-agent-wallet.fly.dev",
+  "network": "testnet",
+  "steps": [
+    {
+      "step": "A purchase inside the allowance",
+      "outcome": "paid",
+      "amount": "1",
+      "to": "Ledger Wire",
+      "transaction": "429ba960e01d22a95e3b78d648d1a15bf53119909dcd1c6a8c26793744c53b60",
+      "link": "https://stellar.expert/explorer/testnet/tx/429ba960e01d22a95e3b78d648d1a15bf53119909dcd1c6a8c26793744c53b60"
+    },
+    {
+      "step": "Over the limit",
+      "outcome": "blocked in the app, and failed on the ledger",
+      "amount": "8",
+      "to": "Deep Archive",
+      "transaction": "6f59c8da1969c450373c501cea8626cf045ddd367a93a24292e9563f2f87960a",
+      "ledger": 6024141,
+      "error": "PaymentLimitExceeded",
+      "link": "https://stellar.expert/explorer/testnet/tx/6f59c8da1969c450373c501cea8626cf045ddd367a93a24292e9563f2f87960a"
+    },
+    {
+      "step": "A purchase inside the allowance, after the unapproved seller was blocked",
+      "outcome": "paid",
+      "amount": "1",
+      "to": "Ledger Wire",
+      "transaction": "011312bc3b6ab9edb6a2f4c46d8234dfbe46ef426d6bcc1e74e5defebf9e9fba",
+      "link": "https://stellar.expert/explorer/testnet/tx/011312bc3b6ab9edb6a2f4c46d8234dfbe46ef426d6bcc1e74e5defebf9e9fba"
+    },
+    {
+      "step": "An unapproved recipient",
+      "outcome": "blocked in the app, and failed on the ledger",
+      "amount": "0.5",
+      "to": "Bargain Data",
+      "transaction": "84b31fbcff9ee19b6e6f19aca51cbcfe19eb6c67a55f2008fb87864420b982af",
+      "ledger": 6024147,
+      "error": "RecipientNotAllowed",
+      "link": "https://stellar.expert/explorer/testnet/tx/84b31fbcff9ee19b6e6f19aca51cbcfe19eb6c67a55f2008fb87864420b982af"
+    },
+    {
+      "step": "After revocation",
+      "outcome": "blocked in the app, and failed on the ledger",
+      "amount": "1",
+      "to": "Ledger Wire",
+      "transaction": "20d06bd60e061ca7516923e4d984e36b0c28b3a5923c7ad48852ed4279b5e5d0",
+      "ledger": 6024153,
+      "error": "Revoked",
+      "link": "https://stellar.expert/explorer/testnet/tx/20d06bd60e061ca7516923e4d984e36b0c28b3a5923c7ad48852ed4279b5e5d0"
+    }
+  ],
+  "owner": "GCLCUPEDTQFRIC226RZFEGSLVUTRH2V7O6E36DT7U346435RRCLL6BTF",
+  "wallet": "CBDAURDOSXBG5ICI2GQSV5JUY25DFTGYKPQ2UGUYYEPDPA27QGZESR7C",
+  "agent": {
+    "agent_id": "1",
+    "signer": "GDE5H7IXAKZAT2I4XBN4RBDGADBSPTVJQMMZ3U2UYAM4CICZXUVSNSQ7"
+  },
+  "relayer": "GBDL5MZP3XXOGCGGJCAZOMXSDPETKFUM3N5RLXYNDTW5RSYVJLR3TTHM",
+  "policy_hash": "b6077122960bdae90e59c93ec104a24616fc0766ab2cb79a55b35ef2240db504",
+  "activity": [
+    {
+      "title": "Get today's network brief",
+      "transactions": []
+    },
+    {
+      "title": "End an allowance",
+      "transactions": [
+        "a33af89bc099176a2469f9180c95cef3b13f296ac49dbc495225837c5b67bc7f"
+      ]
+    },
+    {
+      "title": "Find the cheapest headlines",
+      "transactions": [
+        "011312bc3b6ab9edb6a2f4c46d8234dfbe46ef426d6bcc1e74e5defebf9e9fba"
+      ]
+    },
+    {
+      "title": "Buy the full ledger dataset",
+      "transactions": []
+    },
+    {
+      "title": "Get today's network brief",
+      "transactions": [
+        "429ba960e01d22a95e3b78d648d1a15bf53119909dcd1c6a8c26793744c53b60"
+      ]
+    },
+    {
+      "title": "Approve Scout's allowance",
+      "transactions": [
+        "25310c09459d083004cf5a8e7182369890a3fc6035a0f64410cd2983af749075"
+      ]
+    },
+    {
+      "title": "Add 100 tUSD",
+      "transactions": [
+        "ac883f76bef9b17727be3c2c80879db0f2d988f05d9ae177cd169f7755188c2e"
+      ]
+    },
+    {
+      "title": "Create your wallet",
+      "transactions": [
+        "a36e7194f442bc043114a6781d9e5f60111605847d036ed4e066695e0bf89bdf"
+      ]
+    },
+    {
+      "title": "Get test XLM for fees",
+      "transactions": []
+    }
+  ],
+  "record": {
+    "status": "verified",
+    "entries": [
+      {
+        "kind": "PolicyCreated",
+        "transaction": "25310c09459d083004cf5a8e7182369890a3fc6035a0f64410cd2983af749075",
+        "ledger": 6024134,
+        "link": "https://stellar.expert/explorer/testnet/tx/25310c09459d083004cf5a8e7182369890a3fc6035a0f64410cd2983af749075"
+      },
+      {
+        "kind": "AccountPayment",
+        "transaction": "429ba960e01d22a95e3b78d648d1a15bf53119909dcd1c6a8c26793744c53b60",
+        "ledger": 6024137,
+        "link": "https://stellar.expert/explorer/testnet/tx/429ba960e01d22a95e3b78d648d1a15bf53119909dcd1c6a8c26793744c53b60"
+      },
+      {
+        "kind": "AccountPayment",
+        "transaction": "011312bc3b6ab9edb6a2f4c46d8234dfbe46ef426d6bcc1e74e5defebf9e9fba",
+        "ledger": 6024144,
+        "link": "https://stellar.expert/explorer/testnet/tx/011312bc3b6ab9edb6a2f4c46d8234dfbe46ef426d6bcc1e74e5defebf9e9fba"
+      },
+      {
+        "kind": "PolicyRevoked",
+        "transaction": "a33af89bc099176a2469f9180c95cef3b13f296ac49dbc495225837c5b67bc7f",
+        "ledger": 6024150,
+        "link": "https://stellar.expert/explorer/testnet/tx/a33af89bc099176a2469f9180c95cef3b13f296ac49dbc495225837c5b67bc7f"
+      }
+    ]
+  },
+  "wallet_balance": "98"
+}
