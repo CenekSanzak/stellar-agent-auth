@@ -1,5 +1,5 @@
 import type { Content, Step } from '../backend.js';
-import { clock, esc, money, tx } from '../format.js';
+import { clock, copyControl, esc, money, tx } from '../format.js';
 import { allowanceView, explainStep, stageVerdict } from '../model.js';
 import { phaseOf, taskAllowance, type Activity, type State } from '../state.js';
 
@@ -10,6 +10,7 @@ export function taskList(state: State): string {
   const ready = taskAllowance(state) !== undefined;
   return `<div class="tasks">
     <h3>Give Scout a task</h3>
+    ${ready ? '' : '<p class="small">Give Scout an allowance first. Until then these tasks stay closed, because the wallet would refuse every purchase.</p>'}
     <ul class="task-list">${config.tasks.map((task) => `<li>
       <button class="task" data-action="task" data-task="${esc(task.id)}" ${ready ? '' : 'disabled'}>
         <span class="task-label">${esc(task.label)}</span>
@@ -54,7 +55,7 @@ function renderStep(step: Step, index: number, item: Activity, state: State): st
   return `<li class="step" data-status="${esc(step.status)}" data-error="${esc(step.error ?? '')}" data-vendor="${esc(step.vendor)}">
     <div class="step-head"><span class="badge ${verdict.tone}">${esc(verdict.label)}</span>
       <span><strong>${esc(price)}</strong> to ${esc(vendor)} for “${esc(step.title)}”</span>
-      ${step.tx_hash ? tx(step.tx_hash, config.explorer, 'transaction') : ''}</div>
+      ${step.tx_hash ? `${tx(step.tx_hash, config.explorer, 'transaction')}${copyControl(step.tx_hash, 'the transaction hash', state.ui.copiedValue)}` : ''}</div>
     ${verdict.detail ? `<p class="reason">${esc(verdict.detail)}</p>` : ''}
     ${step.content ? renderContent(step.content, item.id, index, state.ui.tables.includes(item.id * 100 + index)) : ''}
   </li>`;
@@ -65,7 +66,9 @@ export function renderActivity(state: State): string {
   const { config } = state;
   if (!config || phaseOf(state) !== 'ready' || state.ui.tab !== 'activity') return '';
   if (!state.activity.length) {
-    return '<div class="empty"><h2>Nothing yet</h2><p class="muted">What you and your agents do here appears in this list.</p></div>';
+    return `<div class="empty"><h2>Nothing yet</h2>
+      <p>What you and your agents do here appears in this list. Connect your agent under Agents, give it an allowance, then ask it to buy.</p>
+      <div class="actions"><button class="primary" data-action="goto" data-goto="agents">Open Agents</button></div></div>`;
   }
   return `<ol class="feed">${state.activity.map((item) => {
     const verdict = stageVerdict(item.stage);
@@ -77,7 +80,7 @@ export function renderActivity(state: State): string {
     return `<li class="feed-item" data-testid="activity" data-kind="${esc(item.kind)}" data-stage="${esc(item.stage)}">
         <div class="feed-head"><strong>${esc(item.title)}</strong>${badge}<span class="time">${esc(clock(item.at))}</span></div>
         ${item.detail ? `<p class="small">${esc(item.detail)}</p>` : ''}
-        ${item.kind !== 'task' && item.hash ? `<p class="small">${tx(item.hash, config.explorer, 'View the transaction')}</p>` : ''}
+        ${item.kind !== 'task' && item.hash ? `<p class="small">${tx(item.hash, config.explorer, 'View the transaction')}${copyControl(item.hash, 'the transaction hash', state.ui.copiedValue)}</p>` : ''}
         ${item.result && item.result.notes.length > 1 ? `<ul class="notes">${item.result.notes.map((note) => `<li>${esc(note)}</li>`).join('')}</ul>` : ''}
         ${steps.length ? `<ul class="steps">${steps.map((step, index) => renderStep(step, index, item, state)).join('')}</ul>` : ''}
       </li>`;

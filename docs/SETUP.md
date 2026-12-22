@@ -17,7 +17,7 @@ Everything here is on Stellar Testnet or a local network. The asset is tUSD, a t
 The demo is an app called Sumback. Open <https://stellar-agent-wallet.fly.dev/> and choose **Try as a guest**. A guest is a key made in your browser; nothing is installed and the page never asks for a secret key. Freighter works too, set to Testnet. Other Stellar wallets can be picked from a list, but none of those was tried.
 
 1. Press **Set up my wallet**. Your account gets test XLM, you create your wallet contract, and a faucet puts 100 tUSD in it.
-2. Under **Agents**, choose **Try Scout**, the sample agent, and approve the allowance the form suggests: 5 per purchase, 6 per day, three of the four sellers.
+2. Under **Agents**, choose **Connect your agent**, or **See it with a sample agent** to try Scout, and approve the allowance the form suggests: 5 per purchase, 6 per day, three of the four sellers.
 3. Give Scout its tasks. The brief is bought. The dataset costs 8 and your wallet blocks it. The cheapest headlines are at a seller you did not approve, so the wallet blocks that and Scout buys elsewhere.
 4. Press **End allowance**, ask again, and watch the wallet refuse.
 5. Open **Record**. The page rebuilds the wallet's history from the ledger and checks it against what the wallet stores.
@@ -29,7 +29,7 @@ Change the allowance and the outcomes change with it. Nothing is scripted.
 Your agent, in Claude Code, Codex or any MCP host, gets a key of its own on your machine and four tools: `allowance`, `sellers`, `price` and `buy`. It never sees your wallet's key, and it can spend nothing until you approve an allowance for it.
 
 1. In the demo, set up your wallet as above.
-2. Under **Agents**, choose **Your own AI agent**. Copy the sentence from the window and paste it into your agent. It points the agent at instructions that say exactly what will be run, where it leaves a trace and how to undo it.
+2. Under **Agents**, choose **Connect your agent**. Copy the sentence from the window and paste it into your agent. It points the agent at instructions that say exactly what will be run, where it leaves a trace and how to undo it.
 3. When the agent has registered, the window turns into its allowance form. Approve it.
 4. Ask your agent to buy something from the sellers. Its purchases appear in your wallet's record.
 

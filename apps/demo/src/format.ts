@@ -16,6 +16,18 @@ export function addr(address: string, explorer: string | null = null): string {
   return `<a href="${esc(explorer)}/${kind}/${esc(address)}" target="_blank" rel="noreferrer">${code}</a>`;
 }
 
+/** A copy control for a full address or hash. The short form on the page is not what gets copied. */
+export function copyControl(value: string, what: string, copied: string | null): string {
+  const done = copied === value;
+  return `<button type="button" class="ghost icon-only copy" data-action="copy" data-copy="${esc(value)}"
+    aria-label="${done ? 'Copied' : `Copy ${esc(what)}`}" title="${done ? 'Copied' : 'Copy'}">${icon(done ? 'check' : 'copy')}</button>`;
+}
+
+/** An address, and a way to copy the whole of it. */
+export function addrCopy(address: string, explorer: string | null, copied: string | null, what: string): string {
+  return `<span class="copy-row">${addr(address, explorer)}${copyControl(address, what, copied)}</span>`;
+}
+
 /** A transaction hash shown short; a link to the explorer when there is one. */
 export function tx(hash: string, explorer: string | null, label?: string): string {
   const code = `<code title="${esc(hash)}">${esc(hash.slice(0, 8))}…</code>`;

@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body data-phase="loading">
+    <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="brand">
         <!-- The Sumback lockup; docs/brand holds the same shapes as files. -->
@@ -18,21 +19,23 @@
       </div>
       <div id="account" class="account-bar"></div>
     </header>
-    <main>
+    <main id="main">
       <div id="notice"></div>
       <section id="welcome" aria-label="Welcome"></section>
       <section id="checking" aria-label="Looking for your wallet" aria-live="polite"></section>
       <section id="setup" aria-label="Set up"></section>
       <div class="board">
         <section id="wallet" aria-label="Your wallet"></section>
+        <div id="tour"></div>
         <nav id="tabs" aria-label="Sections"></nav>
-        <section id="agents" aria-label="Agents"></section>
-        <section id="activity" aria-label="Activity" aria-live="polite"></section>
-        <section id="record" aria-label="The wallet's record"></section>
-        <section id="sellers" aria-label="Sellers"></section>
+        <p id="hint"></p>
+        <section id="agents" role="tabpanel" aria-labelledby="tab-agents" aria-label="Agents"></section>
+        <section id="activity" role="tabpanel" aria-labelledby="tab-activity" aria-label="Activity" aria-live="polite"></section>
+        <section id="record" role="tabpanel" aria-labelledby="tab-record" aria-label="The wallet's record"></section>
+        <section id="sellers" role="tabpanel" aria-labelledby="tab-sellers" aria-label="Sellers"></section>
       </div>
     </main>
-    <dialog id="dialog" class="dialog" aria-label="Details"></dialog>
+    <dialog id="dialog" class="dialog" aria-labelledby="dialog-title" aria-label="Details"></dialog>
     <div id="toast" aria-live="polite"></div>
     <footer id="footer"></footer>
     <script type="module" src="/src/index.ts"></script>

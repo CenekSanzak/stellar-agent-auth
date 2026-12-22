@@ -71,7 +71,8 @@ export type Dialog =
   | { kind: 'add' }
   | { kind: 'connect' }
   | { kind: 'allowance'; agent: string }
-  | { kind: 'withdraw' };
+  | { kind: 'withdraw' }
+  | { kind: 'help' };
 
 export interface Ui {
   tab: Tab;
@@ -82,6 +83,10 @@ export interface Ui {
   sample: boolean;
   /** Set for a moment after the set-up prompt was copied. */
   copied: boolean;
+  /** The address or hash that was just copied, if any. */
+  copiedValue: string | null;
+  /** Whether the owner closed the first-run guide for this wallet. */
+  tourDismissed: boolean;
   /** Tables of bought content that are shown in full. */
   tables: number[];
   /** Whether the addresses and exact rules are shown in the record. */
@@ -91,7 +96,8 @@ export interface Ui {
 }
 
 export const initialUi = (): Ui => ({
-  tab: 'agents', dialog: null, openAgent: null, sample: false, copied: false, tables: [], details: false, flash: null,
+  tab: 'agents', dialog: null, openAgent: null, sample: false, copied: false, copiedValue: null, tourDismissed: false,
+  tables: [], details: false, flash: null,
 });
 
 export interface OwnAgent extends LinkedAgent {
@@ -168,6 +174,16 @@ export function sampleListed(state: State): boolean {
 export function listedAgents(state: State): { id: string; name: string; sample: boolean }[] {
   const own = state.own.map((agent) => ({ id: agent.agent_id, name: agent.name, sample: false }));
   return state.config && sampleListed(state) ? [...own, { id: state.config.agent.agent_id, name: 'Scout', sample: true }] : own;
+}
+
+/**
+ * Whether the first-run guide is still useful. A returning owner who has already bought, or who closed the
+ * guide, is not walked through the steps again.
+ */
+export function tourVisible(state: State): boolean {
+  if (phaseOf(state) !== 'ready' || !state.agentsRead || state.ui.tourDismissed) return false;
+  if (state.activity.some((item) => item.kind === 'task')) return false;
+  return !(state.history?.entries ?? []).some((record) => record.entry.outcome.kind === 'AccountPayment');
 }
 
 /** The agent whose row is unfolded: the one the owner opened, or the only one there is. */

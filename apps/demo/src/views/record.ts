@@ -1,4 +1,4 @@
-import { addr, esc, tx, utc } from '../format.js';
+import { addr, addrCopy, copyControl, esc, tx, utc } from '../format.js';
 import { describeOutcome, explainRefusal, policySentences, policyStatus, type Tone } from '../model.js';
 import { phaseOf, type State } from '../state.js';
 
@@ -27,8 +27,7 @@ export function renderRecord(state: State): string {
     [config.agent.signer]: 'Scout', ...Object.fromEntries(state.own.map((agent) => [agent.signer, agent.name])),
     [owner.address]: 'You',
   };
-  const link = (id: string) => addr(id, config.explorer);
-  return `<div class="section-head"><p class="muted">Every payment and every change you make is written by the wallet into a chain of hashes. This page
+  return `<div class="section-head"><p>Every payment and every change you make is written by the wallet into a chain of hashes. This page
       rebuilt that chain and compared it with the wallet itself: ${esc(history.detail)}.</p>
       <span class="badge ${completeness.tone}" data-testid="history-status">${esc(completeness.label)}</span></div>
     ${state.catchingUp ? '<p class="small muted">The newest entries are being read from the network. This takes a few seconds.</p>' : ''}
@@ -40,8 +39,9 @@ export function renderRecord(state: State): string {
     const text = describeOutcome(record.entry.outcome, config.asset, names);
     return `<tr data-kind="${esc(record.entry.outcome.kind)}"><td>${esc(record.entry.sequence)}</td><td>${esc(utc(record.entry.timestamp))}</td>
           <td><strong>${esc(text.title)}</strong><br /><span class="small muted">${esc(text.detail)}</span></td>
-          <td>${actors[record.entry.actor] ? esc(actors[record.entry.actor]) : addr(record.entry.actor)}</td><td>${tx(record.transaction, config.explorer)}</td></tr>`;
-  }).join('')}</tbody></table></div>` : '<p class="muted">Nothing yet.</p>'}
+          <td>${actors[record.entry.actor] ? esc(actors[record.entry.actor]) : addr(record.entry.actor)}</td>
+          <td>${tx(record.transaction, config.explorer)}${copyControl(record.transaction, 'the transaction hash', state.ui.copiedValue)}</td></tr>`;
+  }).join('')}</tbody></table></div>` : '<p>Nothing yet. After an agent buys, or you change the wallet, the payment or change appears here.</p>'}
     <h3>Refused</h3>
     <p class="muted small">These are not on the ledger. An agent asks the wallet before it signs, so a refused purchase is never
       sent and has no transaction. They are listed as the sample agent reported them.</p>
@@ -55,13 +55,13 @@ export function renderRecord(state: State): string {
       <button class="ghost" data-action="toggle-details" aria-expanded="${state.ui.details}">${state.ui.details ? 'Hide addresses and rules' : 'Show addresses and rules'}</button>
       ${state.ui.details ? `<dl class="facts">
         <dt>Network</dt><dd>${esc(config.passphrase)}</dd>
-        <dt>Your account</dt><dd>${link(owner.address)}</dd>
-        <dt>Your wallet contract</dt><dd>${link(session.wallet)}</dd>
-        <dt>Agent registry</dt><dd>${link(config.agent_registry)}</dd>
-        <dt>Verification registry</dt><dd>${link(config.verification_registry)}</dd>
-        <dt>${esc(config.asset.code)} asset contract</dt><dd>${link(config.asset.contract)}, issued by ${link(config.asset.issuer)}</dd>
+        <dt>Your account</dt><dd>${addrCopy(owner.address, config.explorer, state.ui.copiedValue, 'your account')}</dd>
+        <dt>Your wallet contract</dt><dd>${addrCopy(session.wallet, config.explorer, state.ui.copiedValue, 'the wallet')}</dd>
+        <dt>Agent registry</dt><dd>${addrCopy(config.agent_registry, config.explorer, state.ui.copiedValue, 'the agent registry')}</dd>
+        <dt>Verification registry</dt><dd>${addrCopy(config.verification_registry, config.explorer, state.ui.copiedValue, 'the verification registry')}</dd>
+        <dt>${esc(config.asset.code)} asset contract</dt><dd>${addrCopy(config.asset.contract, config.explorer, state.ui.copiedValue, 'the asset contract')}, issued by ${addrCopy(config.asset.issuer, config.explorer, state.ui.copiedValue, 'the issuer')}</dd>
         <dt>Wallet code</dt><dd><code title="${esc(config.wallet_wasm_hash)}">${esc(config.wallet_wasm_hash.slice(0, 16))}…</code></dd>
-        ${config.vendors.map((vendor) => `<dt>${esc(vendor.name)} is paid at</dt><dd>${link(vendor.address)}</dd>`).join('')}
+        ${config.vendors.map((vendor) => `<dt>${esc(vendor.name)} is paid at</dt><dd>${addrCopy(vendor.address, config.explorer, state.ui.copiedValue, vendor.name)}</dd>`).join('')}
       </dl>
       ${state.policies.map(({ hash, policy, state: stored }) => `<div class="policy" data-testid="policy" data-status="${policyStatus(policy, stored, state.now)}">
         <p><strong>Allowance ${esc(hash.slice(0, 12))}…</strong> <span class="badge muted">${esc(policyStatus(policy, stored, state.now))}</span></p>

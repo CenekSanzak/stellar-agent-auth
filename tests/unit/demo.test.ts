@@ -8,14 +8,14 @@ import {
 import { connectGuest, forgetGuest } from '../../apps/demo/src/owner.js';
 import {
   agentName, currentAllowance, formAgent, initialState, initialUi, listedAgents, openAgent, phaseOf, sampleListed, taskAllowance,
-  type Activity, type OwnAgent, type State, type Ui,
+  tourVisible, type Activity, type OwnAgent, type State, type Ui,
 } from '../../apps/demo/src/state.js';
 import { addOptions, connectDialog, renderAgents, renderDialog, setupPrompt, setupSteps } from '../../apps/demo/src/views/agents.js';
 import { renderSellers as sellersTab } from '../../apps/demo/src/views/market.js';
 import { renderRecord as recordTab } from '../../apps/demo/src/views/record.js';
 import { allowanceDialog, renderWallet } from '../../apps/demo/src/views/wallet.js';
 import {
-  renderAccount, renderChecking, renderNetwork, renderNotice, renderSetup, renderTabs, renderToast, renderWelcome,
+  renderAccount, renderChecking, renderHint, renderNetwork, renderNotice, renderSetup, renderTabs, renderToast, renderTour, renderWelcome,
 } from '../../apps/demo/src/views/welcome.js';
 import { renderActivity as activityTab } from '../../apps/demo/src/views/work.js';
 import type { Config, Step } from '../../apps/demo/src/backend.js';
@@ -169,6 +169,8 @@ describe('where the visitor is', () => {
     const html = renderWelcome({ ...initialState(), config });
     for (const action of ['connect-guest', 'connect-freighter', 'connect-kit']) expect(html).toContain(`data-action="${action}"`);
     expect(html).toContain('nothing real at stake');
+    expect(html).toContain('this browser');
+    expect(html).toMatch(/site data/i);
     expect(html).not.toMatch(/secret|seed phrase/i);
     expect(renderWelcome({ ...initialState(), config, connectError: 'Freighter was not found' })).toContain('data-testid="connect-error"');
     expect(renderWelcome(ready())).toBe('');
@@ -186,6 +188,9 @@ describe('where the visitor is', () => {
       .toContain('Your wallet asks you to approve it');
     expect(renderSetup(ready())).toBe('');
     expect(renderAccount(ready())).toMatch(/data-kind="guest"[\s\S]*Guest[\s\S]*data-action="disconnect"/);
+    expect(renderAccount(ready())).toContain('data-action="copy"');
+    expect(renderAccount(ready())).toContain('How this works');
+    expect(renderSetup(ready({ session: { wallet, deployed: false }, accountFunded: false }))).toContain('data-testid="guest-warning"');
   });
 
   it('shows loading, a missing server and a failed read', () => {
@@ -243,6 +248,8 @@ describe('the allowance', () => {
     // Freezing is the wallet's: it stops every agent at once, so it sits with the wallet.
     expect(html).not.toContain('data-action="freeze"');
     expect(renderWallet(ready())).toContain('data-action="freeze"');
+    expect(renderWallet(ready())).toContain('End allowance, on an agent\'s row, stops only that agent');
+    expect(renderWallet(ready())).toContain('data-action="copy"');
     const paused = ready({ wallet: { balance: 1n, paused: true, head: { sequence: 2n, hash: bytes(9) } } });
     expect(renderScoutCard(paused)).toMatch(/data-allowance="frozen"[\s\S]*data-testid="allowance-status">Frozen</);
     expect(renderWallet(paused)).toContain('data-action="unfreeze"');
@@ -280,15 +287,17 @@ describe('the allowance', () => {
     expect(sellersTab(ready())).toBe('');
   });
 
-  it('offers bringing an agent and trying the sample as equals, and lists only agents the owner has', () => {
-    // A new owner has no agents: the two ways to get one are offered side by side, in the same form.
+  it('offers connecting an agent first, then the sample, and lists only agents the owner has', () => {
+    // A new owner has no agents: connecting their own is the primary path; the sample is the quicker look.
     const fresh = ready({ policies: [] });
     expect(listedAgents(fresh)).toEqual([]);
     const empty = renderAgents(fresh);
-    expect(empty).toContain('Add your first agent');
+    expect(empty).toContain('Connect your agent');
+    expect(empty).toContain('See it with a sample agent');
     expect(empty.indexOf('data-testid="connect"')).toBeGreaterThan(-1);
     expect(empty.indexOf('data-testid="connect"')).toBeLessThan(empty.indexOf('data-testid="sample"'));
-    expect(empty.match(/class="option"/g)).toHaveLength(2);
+    expect(empty.match(/data-testid="connect"|data-testid="sample"/g)).toHaveLength(2);
+    expect(empty).toMatch(/data-testid="connect"[\s\S]*class="primary"/);
     expect(empty).not.toContain('data-testid="scout"');
     // The sample becomes one of the owner's agents when they ask to try it, or once it has had an allowance.
     expect(sampleListed(fresh)).toBe(false);
@@ -306,7 +315,7 @@ describe('the allowance', () => {
     // Until the allowances have been read, nobody is told their agents have none.
     const reading = renderAgents(ready({ agentsRead: false, policies: [] }));
     expect(reading).toContain('data-testid="agents-reading"');
-    expect(reading).not.toContain('Add your first agent');
+    expect(reading).not.toContain('Connect your agent');
     expect(formAgent(ready({ agentsRead: false, policies: [], ui: ui({ dialog: { kind: 'allowance', agent: '1' } }) }))).toBeUndefined();
   });
 
@@ -524,6 +533,7 @@ describe('what became of a purchase', () => {
     expect(renderActivity(ready({ activity: [item], ui: ui({ tables: [301] }) })).match(/<tr><td>/g)).toHaveLength(8);
     expect(html).not.toContain(`>${'f'.repeat(64)}<`);
     expect(renderActivity(ready())).toContain('Nothing yet');
+    expect(renderActivity(ready())).toMatch(/Connect your agent|allowance|Agents/);
   });
 
   it('never shows a submitted or unsettled owner action as done', () => {
@@ -561,6 +571,23 @@ describe('what became of a purchase', () => {
     expect(renderToast(ready())).toBe('');
     expect(renderTabs(ready({ activity: [done] }))).toMatch(/data-tab="activity">Activity<span class="count">1</);
     expect(renderTabs(on(ready(), { tab: 'record' }))).toMatch(/aria-selected="true" data-action="tab" data-tab="record"/);
+    expect(renderTabs(ready())).toContain('role="tab"');
+    expect(renderTabs(ready())).toContain('aria-controls="agents"');
+    expect(renderTabs(ready())).toMatch(/tabindex="0"/);
+    expect(renderHint(ready())).toContain('Connect an agent');
+    expect(tourVisible(ready({ policies: [] }))).toBe(true);
+    expect(renderTour(ready({ policies: [] }))).toContain('data-testid="tour"');
+    expect(renderTour(ready({ policies: [] }))).toContain('Connect your agent');
+    expect(tourVisible(on(ready({ policies: [] }), { tourDismissed: true }))).toBe(false);
+    expect(renderTour(ready())).toContain('Ask it to buy');
+    expect(tourVisible(ready({ activity: [{
+      id: 1, at: '2026-11-27T14:02:11.000Z', kind: 'task', title: 'Get today\'s network brief', stage: 'confirmed',
+      detail: '', hash: null, result: { task: 'brief', notes: [], steps: [] },
+    }] }))).toBe(false);
+    expect(tourVisible(ready({ activity: [{
+      id: 1, at: '2026-11-27T14:02:11.000Z', kind: 'task', title: 'Get today\'s network brief', stage: 'preparing',
+      detail: '', hash: null,
+    }] }))).toBe(false);
   });
 
 });

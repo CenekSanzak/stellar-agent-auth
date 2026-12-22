@@ -20,7 +20,7 @@
   --line: #e5e2da;
   --line-strong: #cbc7bc;
   --text: #17181a;
-  --muted: #62656b;
+  --muted: #3f4348;
   --accent: #0b5d4b;
   --accent-ink: #ffffff;
   --accent-soft: #e3f0eb;
@@ -85,7 +85,15 @@ h3 { font: 600 14px/1.3 var(--sans); }
 .small { font-size: 13px; }
 .center { text-align: center; padding: 64px 0; }
 .icon { flex: none; }
-section:empty, nav:empty, #notice:empty, #toast:empty, footer:empty { display: none; }
+section:empty, nav:empty, #notice:empty, #toast:empty, #tour:empty, #hint:empty, footer:empty { display: none; }
+.skip { position: absolute; left: 12px; top: -40px; background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: var(--r-sm); z-index: 20; }
+.skip:focus { top: 12px; }
+.copy-row { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+.copy-row .copy { padding: 4px; }
+.checklist .copy-row { margin: 0 2px; }
+button.quiet { background: none; border: 0; color: var(--accent); padding: 0; font-weight: 600; }
+button.quiet:hover:not(:disabled) { background: none; text-decoration: underline; }
+.guest-note { color: var(--text); }
 
 /* ---- Frame ---- */
 
@@ -163,18 +171,18 @@ body[data-busy="true"] button[data-action="task"], body[data-busy="true"] button
 .hero > * + * { margin-top: 16px; }
 .hero-name { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); }
 .hero h1 { font: 700 clamp(32px, 5vw, 46px)/1.08 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
-.lede { font-size: 17px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+.lede { font-size: 17px; line-height: 1.6; color: var(--text); text-wrap: pretty; }
 .hero .actions { justify-content: center; margin-top: 28px; }
 .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--line); padding-top: 24px; }
 .how li { display: flex; gap: 12px; align-items: flex-start; }
 .how h3 { font-size: 15px; }
-.how p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.how p { color: var(--text); font-size: 14px; margin-top: 4px; }
 .how-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12px; }
 
 .setup { max-width: 560px; margin: 32px auto 0; }
 .checklist { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .checklist li { display: flex; gap: 12px; align-items: flex-start; }
-.checklist p { color: var(--muted); font-size: 14px; }
+.checklist p { color: var(--text); font-size: 14px; }
 .check { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; margin-top: 1px; }
 .checklist .done .check { background: var(--good); border-color: var(--good); color: var(--surface); }
 .check .icon { width: 12px; height: 12px; }
@@ -190,7 +198,8 @@ body[data-busy="true"] button[data-action="task"], body[data-busy="true"] button
 .label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .balance { display: flex; align-items: baseline; gap: 8px; font: 600 40px/1.1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .balance .unit { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
-.wallet > .banner { grid-column: 1 / -1; }
+.wallet > .banner, .wallet > .freeze-hint { grid-column: 1 / -1; }
+.freeze-hint { color: var(--text); }
 
 /* ---- Tabs ---- */
 
@@ -201,6 +210,14 @@ body[data-busy="true"] button[data-action="task"], body[data-busy="true"] button
 }
 .tab:hover:not(:disabled) { background: none; color: var(--text); }
 .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tab-hint { font-size: 14px; color: var(--text); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tour-steps { display: flex; flex-direction: column; gap: 12px; }
+.tour-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.tour-steps p { font-size: 14px; margin-top: 4px; }
+.tour-steps .done { color: var(--text); }
+.tour-steps .current strong { color: var(--accent); }
+.option-primary { border-color: var(--accent); }
 .count { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--sunken); padding: 2px 6px; border-radius: 999px; }
 
 /* ---- Agents ---- */
@@ -243,7 +260,7 @@ body[data-busy="true"] button[data-action="task"], body[data-busy="true"] button
 .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 8px; }
 .option { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
 .option h3 { font-size: 16px; }
-.option p { font-size: 14px; flex: 1; }
+.option p { font-size: 14px; flex: 1; color: var(--text); }
 .option button { align-self: flex-start; margin-top: 8px; }
 .dialog .option { background: var(--sunken); border-color: transparent; }
 
@@ -266,7 +283,7 @@ body[data-busy="true"] button[data-action="task"], body[data-busy="true"] button
 .bought-title { font: 600 15px/1.3 var(--display); }
 .facts { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 4px 16px; font-size: 14px; }
 .facts dt { color: var(--muted); }
-.facts dd { min-width: 0; overflow-wrap: anywhere; }
+.facts dd { min-width: 0; overflow-wrap: break-word; }
 
 /* ---- Tables ---- */
 
@@ -340,4 +357,15 @@ details[open] > * + * { margin-top: 10px; }
   .form .grid { grid-template-columns: 1fr; }
   .section-head { flex-direction: column; align-items: flex-start; }
   .card { padding: 16px; }
+  .account-bar { flex-wrap: wrap; justify-content: flex-end; }
+  .wallet .actions { width: 100%; }
+  .wallet .actions button { flex: 1 1 140px; }
+  .toast { left: 16px; right: 16px; transform: none; max-width: none; }
+  .tour-head { flex-direction: column; align-items: flex-start; }
+  .facts { grid-template-columns: 1fr; }
+  .facts dt { margin-top: 6px; }
+  .account { flex-wrap: wrap; }
+  .table-wrap th, .table-wrap td { padding: 8px 10px; }
+  [data-testid="entries"] th:nth-child(2),
+  [data-testid="entries"] td:nth-child(2) { display: none; }
 }
