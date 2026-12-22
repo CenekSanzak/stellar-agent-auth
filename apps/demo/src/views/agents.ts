@@ -1,9 +1,10 @@
 import type { Config } from '../backend.js';
-import { addr, esc, icon } from '../format.js';
+import { addrCopy, esc, icon } from '../format.js';
 import { coverage, verificationVerdict, type Verdict } from '../model.js';
 import { listedAgents, openAgent, phaseOf, sampleListed, type State } from '../state.js';
 import type { AgentView } from '../chain.js';
 import { allowanceDetail, allowanceDialog, allowanceLine, dialogHead, withdrawDialog } from './wallet.js';
+import { helpDialog } from './welcome.js';
 import { lastResult, taskList } from './work.js';
 
 /** What an agent's set-up does on the owner's machine, in the order it does it. Shown to the owner, and said in the prompt. */
@@ -59,26 +60,26 @@ function agentRow(state: State, agent: { id: string; name: string; sample: boole
       ${verdict && verdict.tone !== 'good' ? `<p class="banner warn small">${esc(verdict.detail)}${agent.sample ? '' : ' Your wallet will not pay for it until it is verified again; starting the agent\'s tools asks for that.'}</p>` : ''}
       ${allowanceDetail(state, agent.id)}
       ${agent.sample ? `${taskList(state)}${lastResult(state)}` : ''}
-      <p class="small muted">${agent.sample ? 'Runs on this site.' : 'Runs on your machine.'} Agent ${esc(agent.id)} in the registry${view?.identity ? `; signs with ${addr(view.identity.signer, config.explorer)}` : ''}.
+      <p class="small">${agent.sample ? 'Runs on this site.' : 'Runs on your machine.'} Agent ${esc(agent.id)} in the registry${view?.identity ? `; signs with ${addrCopy(view.identity.signer, config.explorer, state.ui.copiedValue, 'the agent signer')}` : ''}.
         ${covered ? `Verified for ${esc(covered.passed.join(', ') || 'nothing')}; not checked: ${esc([...covered.notChecked, ...covered.inconclusive].join(', ') || 'nothing')}.` : ''}</p>
     </div>` : ''}
   </article>`;
 }
 
-/** The two ways to get an agent, as equals: bring your own, or try the sample. */
+/** Connecting the owner's own agent is the primary path; the sample is the quicker look. */
 export function addOptions(state: State): string {
   const { config } = state;
   if (!config) return '';
   return `<div class="options">
-    ${config.own_agents.setup ? `<div class="option" data-testid="connect">
-      <h3>Your own AI agent</h3>
-      <p class="muted">Claude Code, Codex or any MCP host. It gets a key of its own on your machine, and spends only inside an allowance you approve here.</p>
-      <button data-action="dialog" data-dialog="connect">Connect an agent${icon('arrow')}</button>
+    ${config.own_agents.setup ? `<div class="option option-primary" data-testid="connect">
+      <h3>Connect your agent</h3>
+      <p>Claude Code, Codex or any MCP host. It gets a key of its own on your machine, and spends only inside an allowance you approve here.</p>
+      <button class="primary" data-action="dialog" data-dialog="connect">Connect your agent${icon('arrow')}</button>
     </div>` : ''}
     ${sampleListed(state) ? '' : `<div class="option" data-testid="sample">
-      <h3>Scout, a sample agent</h3>
-      <p class="muted">Runs on this site and buys from sample sellers. See an allowance at work without setting anything up.</p>
-      <button data-action="try-sample">Try Scout${icon('arrow')}</button>
+      <h3>See it with a sample agent</h3>
+      <p>Scout runs on this site and buys from sample sellers. Use it to watch an allowance at work without setting anything up.</p>
+      <button data-action="try-sample">See it with a sample agent${icon('arrow')}</button>
     </div>`}
   </div>`;
 }
@@ -89,12 +90,12 @@ export function renderAgents(state: State): string {
   if (!state.agentsRead) return '<p class="muted" data-testid="agents-reading">Reading your agents and their allowances…</p>';
   const listed = listedAgents(state);
   if (!listed.length) {
-    return `<div class="empty"><h2>Add your first agent</h2>
-      <p class="muted">An agent can spend from this wallet only inside an allowance you give it.</p>${addOptions(state)}</div>`;
+    return `<div class="empty"><h2>Connect your agent</h2>
+      <p>An agent can spend from this wallet only inside an allowance you give it. Connect yours, or watch a sample first.</p>${addOptions(state)}</div>`;
   }
   const open = openAgent(state);
   const viewOf = (id: string) => (id === state.config!.agent.agent_id ? state.agent : state.own.find((agent) => agent.agent_id === id)?.view ?? null);
-  return `<div class="section-head"><p class="muted">Each agent spends only inside its own allowance.</p>
+  return `<div class="section-head"><p>Open a row for that agent's allowance, or add another agent.</p>
       <button data-action="dialog" data-dialog="add" data-testid="add-agent">${icon('plus')}Add agent</button></div>
     <div class="agent-list">${listed.map((agent) => agentRow(state, agent, viewOf(agent.id), open === agent.id)).join('')}</div>`;
 }
@@ -125,7 +126,9 @@ export function connectDialog(state: State, origin: string): string {
  */
 export function renderDialog(state: State, origin: string): [string, string] {
   const { dialog } = state.ui;
-  if (phaseOf(state) !== 'ready' || !dialog || !state.config) return ['', ''];
+  if (!dialog || !state.config) return ['', ''];
+  if (dialog.kind === 'help') return ['help', helpDialog(state)];
+  if (phaseOf(state) !== 'ready') return ['', ''];
   switch (dialog.kind) {
     case 'add':
       return ['add', `<div class="form">${dialogHead('Add an agent')}${addOptions(state)}</div>`];
@@ -137,5 +140,7 @@ export function renderDialog(state: State, origin: string): [string, string] {
       const html = allowanceDialog(state);
       return html ? [`allowance:${dialog.agent}`, html] : ['', ''];
     }
+    default:
+      return ['', ''];
   }
 }

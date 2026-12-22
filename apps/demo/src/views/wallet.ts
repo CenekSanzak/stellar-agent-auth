@@ -1,5 +1,5 @@
 import { fromContractUnits } from '@stellar-agent-auth/sdk';
-import { addr, duration, esc, icon, money } from '../format.js';
+import { addrCopy, duration, esc, icon, money } from '../format.js';
 import { allowanceView } from '../model.js';
 import { agentName, currentAllowance, formAgent, phaseOf, type State } from '../state.js';
 
@@ -15,7 +15,7 @@ export function renderWallet(state: State): string {
     <div class="wallet-main">
       <span class="label">Wallet balance</span>
       <div class="balance"><span data-testid="wallet-balance">${esc(balance)}</span><span class="unit">${esc(asset.code)}</span></div>
-      <span class="small muted">${addr(session.wallet, config.explorer)} · only you can take money out</span>
+      <span class="small">${addrCopy(session.wallet, config.explorer, state.ui.copiedValue, 'the wallet')} · only you can take money out</span>
     </div>
     <div class="actions">
       <button class="${empty ? 'primary' : ''}" data-action="fund">Add ${esc(config.faucet_amount)} ${esc(asset.code)}</button>
@@ -23,6 +23,7 @@ export function renderWallet(state: State): string {
       ${wallet.paused ? `<button class="primary" data-action="unfreeze">${icon('play')}Unfreeze</button>`
     : `<button data-action="freeze">${icon('pause')}Freeze all agents</button>`}
     </div>
+    <p class="small freeze-hint">Freeze all agents stops every agent at once. End allowance, on an agent's row, stops only that agent. Withdrawals still work while the wallet is frozen.</p>
     ${empty ? '<p class="banner warn">The wallet is empty, so an agent has nothing to spend. Add test dollars first.</p>' : ''}
     ${wallet.paused ? '<p class="banner warn" data-testid="frozen">You froze the wallet. No agent can pay until you unfreeze it. Your own withdrawals still work.</p>' : ''}
   </div>`;
@@ -64,10 +65,11 @@ export function allowanceDetail(state: State, agentId: string): string {
       <div><dt>Ends in</dt><dd>${esc(duration(view.endsIn))}</dd></div>
     </dl>
     <p class="small muted">May pay: ${esc(sellers.join(', ') || 'no seller on this page')}.</p>
+    <p class="small">End allowance stops ${esc(name)} only. Other agents keep theirs. Freeze all agents, on the wallet, stops every agent.</p>
     <div class="actions"><button class="danger" data-action="end" data-policy="${esc(current.hash)}">End allowance</button></div>`;
 }
 
-const dialogHead = (title: string) => `<div class="dialog-head"><h2>${esc(title)}</h2>
+const dialogHead = (title: string) => `<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2>
   <button class="ghost icon-only" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div>`;
 export { dialogHead };
 

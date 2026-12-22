@@ -6,7 +6,7 @@ export function renderSellers(state: State): string {
   const { config } = state;
   if (phaseOf(state) !== 'ready' || state.ui.tab !== 'sellers' || !config) return '';
   const { code } = config.asset;
-  return `<div class="section-head"><p class="muted">Sample sellers that run on this site and stand for other people's shops. They are paid over x402,
+  return `<div class="section-head"><p>Sample sellers that run on this site and stand for other people's shops. They are paid over x402,
       and an agent's allowance says which of them it may pay.</p></div>
     <div class="table-wrap"><table class="sellers"><thead><tr><th>Seller</th><th>Sells</th><th>Price</th><th>Sells to</th></tr></thead><tbody>
     ${config.vendors.map((vendor) => {

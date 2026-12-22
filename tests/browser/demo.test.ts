@@ -146,7 +146,7 @@ describe('Scout demo in a browser', () => {
     await tab('activity');
     const done = await page.getByTestId('activity').evaluateAll((items) => items.map((item) => item.querySelector('strong')!.textContent));
     expect(done).toEqual(['Add 100 tUSD', 'Create your wallet', 'Get test XLM for fees']);
-    // A new owner has no agents. The two ways to get one are offered as equals, and nothing is open.
+    // A new owner has no agents. Connecting their own is offered first, then the sample, and nothing is open.
     await tab('agents');
     await page.getByTestId('connect').waitFor({ timeout: 30_000 });
     expect(await page.getByTestId('sample').count()).toBe(1);

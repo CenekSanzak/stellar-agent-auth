@@ -10,7 +10,8 @@ import { renderSellers } from './views/market.js';
 import { renderRecord } from './views/record.js';
 import { renderWallet } from './views/wallet.js';
 import {
-  renderAccount, renderChecking, renderFooter, renderNetwork, renderNotice, renderSetup, renderTabs, renderToast, renderWelcome,
+  renderAccount, renderChecking, renderFooter, renderHint, renderNetwork, renderNotice, renderSetup, renderTabs, renderToast,
+  renderTour, renderWelcome,
 } from './views/welcome.js';
 import { renderActivity } from './views/work.js';
 import { stageVerdict } from './model.js';
@@ -42,11 +43,13 @@ export function startApp(root: Document, storage: Storage = localStorage) {
   let refreshes = 0;
   let behindSince: number | null = null;
   const drawn = new Map<string, string>();
+  let dialogOpener: HTMLElement | null = null;
+  let dialogWasOpen = false;
 
   const sections: Record<string, (current: State) => string> = {
     network: renderNetwork, account: renderAccount, notice: renderNotice, welcome: renderWelcome, checking: renderChecking,
-    setup: renderSetup, wallet: renderWallet, tabs: renderTabs, agents: renderAgents, activity: renderActivity,
-    record: renderRecord, sellers: renderSellers, toast: renderToast, footer: renderFooter,
+    setup: renderSetup, wallet: renderWallet, tour: renderTour, tabs: renderTabs, hint: renderHint, agents: renderAgents,
+    activity: renderActivity, record: renderRecord, sellers: renderSellers, toast: renderToast, footer: renderFooter,
   };
 
   function render() {
@@ -63,9 +66,18 @@ export function startApp(root: Document, storage: Storage = localStorage) {
     if (drawn.get('dialog') !== key) {
       drawn.set('dialog', key);
       host.innerHTML = html;
-      if (key && !host.open) host.showModal();
+      if (key && !host.open) {
+        dialogOpener = root.activeElement instanceof HTMLElement ? root.activeElement : null;
+        host.showModal();
+        host.querySelector<HTMLElement>('button, input, textarea, [href]')?.focus();
+      }
       if (!key && host.open) host.close();
     }
+    if (dialogWasOpen && !state.ui.dialog) {
+      dialogOpener?.focus();
+      dialogOpener = null;
+    }
+    dialogWasOpen = Boolean(state.ui.dialog);
     root.body.dataset['busy'] = state.busy ? 'true' : 'false';
     root.body.dataset['phase'] = phaseOf(state);
     // How far the newest action has got, whichever section is in view.
@@ -75,6 +87,7 @@ export function startApp(root: Document, storage: Storage = localStorage) {
   // ---- What was done, kept in this browser per wallet ----
 
   const activityKey = () => (state.session ? `scout-demo:activity:${state.session.wallet}` : undefined);
+  const tourKey = () => (state.session ? `scout-demo:tour:${state.session.wallet}` : undefined);
 
   function saveActivity() {
     const key = activityKey();
@@ -83,6 +96,16 @@ export function startApp(root: Document, storage: Storage = localStorage) {
       storage.setItem(key, JSON.stringify(state.activity));
     } catch {
       // A full or unavailable store loses the list on reload and nothing else.
+    }
+  }
+
+  function loadTour() {
+    const key = tourKey();
+    if (!key) return;
+    try {
+      state.ui.tourDismissed = storage.getItem(key) === '1';
+    } catch {
+      // Not remembered, then.
     }
   }
 
@@ -190,7 +213,10 @@ export function startApp(root: Document, storage: Storage = localStorage) {
         if (state.owner?.address !== address) return;
         const found = !state.session?.deployed && session.deployed;
         Object.assign(state, { now, accountFunded: funded, session });
-        if (found) loadActivity();
+        if (found) {
+          loadActivity();
+          loadTour();
+        }
         render();
         if (session.deployed) {
           const indexer = indexerUrl(config);
@@ -387,6 +413,10 @@ export function startApp(root: Document, storage: Storage = localStorage) {
       state.ui.tab = target.dataset['tab'] as Tab;
       render();
     },
+    goto: async (target) => {
+      state.ui.tab = target.dataset['goto'] as Tab;
+      render();
+    },
     'toggle-agent': async (target) => {
       const agent = target.dataset['agent']!;
       // Folding the only agent's row is allowed too: an empty string is nobody's ID.
@@ -396,6 +426,31 @@ export function startApp(root: Document, storage: Storage = localStorage) {
     'toggle-details': async () => {
       state.ui.details = !state.ui.details;
       render();
+    },
+    'dismiss-tour': async () => {
+      state.ui.tourDismissed = true;
+      const key = tourKey();
+      if (key) {
+        try {
+          storage.setItem(key, '1');
+        } catch {
+          // Hidden for this visit only.
+        }
+      }
+      render();
+    },
+    copy: async (target) => {
+      const value = target.dataset['copy'];
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        // The short form stays on the page; the full value is still in the title.
+      }
+      state.ui.copiedValue = value;
+      state.ui.flash = { text: 'Copied', tone: 'good' };
+      render();
+      setTimeout(() => { state.ui.copiedValue = null; if (state.ui.flash?.text === 'Copied') state.ui.flash = null; render(); }, 2_000);
     },
     'copy-prompt': async () => {
       const prompt = setupPrompt(state.config!, state.owner!.address, root.location.origin);
@@ -416,7 +471,7 @@ export function startApp(root: Document, storage: Storage = localStorage) {
     },
   };
   /** Things that only change what is shown; they are allowed while something else is running. */
-  const passive = new Set(['toggle-table', 'toggle-details', 'toggle-agent', 'tab', 'dialog', 'close-dialog', 'set-allowance', 'try-sample', 'copy-prompt']);
+  const passive = new Set(['toggle-table', 'toggle-details', 'toggle-agent', 'tab', 'goto', 'dialog', 'close-dialog', 'set-allowance', 'try-sample', 'copy-prompt', 'copy', 'dismiss-tour']);
 
   const forms: Record<string, (form: FormData) => Promise<void>> = {
     allowance: (form) => {
@@ -451,6 +506,20 @@ export function startApp(root: Document, storage: Storage = localStorage) {
     }),
   };
 
+  const TABS = ['agents', 'activity', 'record', 'sellers'] as const;
+  root.addEventListener('keydown', (event) => {
+    const tab = (event.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
+    if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const index = TABS.indexOf(tab.dataset['tab'] as typeof TABS[number]);
+    const next = event.key === 'Home' ? 0
+      : event.key === 'End' ? TABS.length - 1
+        : event.key === 'ArrowRight' ? (index + 1) % TABS.length
+          : (index + TABS.length - 1) % TABS.length;
+    state.ui.tab = TABS[next]!;
+    render();
+    root.getElementById(`tab-${TABS[next]}`)?.focus();
+  });
   root.addEventListener('click', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
     const name = target?.dataset['action'] ?? '';
